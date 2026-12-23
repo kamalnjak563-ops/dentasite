@@ -94,11 +94,8 @@
   input:focus,select:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
   .submit{width:100%;margin-top:4px}
   .note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
-  .notice{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#fff7ed;border:1px solid #fed7aa;color:#7c2d12;font-size:14px;display:none}
-  .notice.show{display:block}
-  .notice.ok{background:#ecfdf5;border-color:#a7f3d0;color:#065f46}
   /* honeypot: invisible to people, visible to bots */
-  .hp{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden}
+  .handover.hi{background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;border-radius:10px;padding:10px 12px;font-weight:700}
   footer{padding:26px 0;color:var(--muted);font-size:13px;text-align:center}
   footer p{margin:6px 0}
 </style>
@@ -207,15 +204,7 @@
     <div class="wrap">
       <h2 data-ar="احجز موعدك" data-en="Book your appointment">احجز موعدك</h2>
       <div class="form-card">
-        <form id="bookForm" action="https://formsubmit.co/kamalnjak563@gmail.com" method="POST" novalidate>
-          <input type="hidden" name="_subject" value="طلب حجز — Dental Avenue">
-          <input type="hidden" name="_template" value="table">
-          <input type="hidden" name="_captcha" value="false">
-          <input type="hidden" name="_next" id="nextField" value="">
-          <div class="hp" aria-hidden="true">
-            <label for="company">Company</label>
-            <input id="company" name="_honey" type="text" tabindex="-1" autocomplete="off">
-          </div>
+        <form id="bookForm" novalidate>
           <div class="field">
             <label for="name" data-ar="الاسم" data-en="Name">الاسم</label>
             <input id="name" name="name" type="text" autocomplete="name" required
@@ -237,13 +226,12 @@
           </div>
           <button class="btn btn-primary submit" id="submitBtn" type="submit"
                   data-ar="أرسل طلب الحجز" data-en="Send the booking request">أرسل طلب الحجز</button>
-          <div class="notice" id="notice" role="status" aria-live="polite"></div>
-          <p class="note"
-             data-ar="بياناتك بتوصل على بريد العيادة مباشرة، ومش بتتخزن على الصفحة."
-             data-en="Your details go straight to the clinic's inbox and are not stored on this page.">بياناتك بتوصل على بريد العيادة مباشرة، ومش بتتخزن على الصفحة.</p>
+                    <p class="note"
+             data-ar="بياناتك مش بتتبعت ولا بتتخزن على الصفحة."
+             data-en="Nothing is sent and nothing is stored on this page.">بياناتك مش بتتبعت ولا بتتخزن على الصفحة.</p>
         </form>
       </div>
-      <p class="note"
+      <p class="note handover" id="handover"
          data-ar="النموذج بيتفعّل بعد التسليم، لما يتربط بإيميل العيادة."
          data-en="The form goes live after handover, once it is connected to the clinic's own email.">النموذج بيتفعّل بعد التسليم، لما يتربط بإيميل العيادة.</p>
       <p class="note"
@@ -263,29 +251,16 @@
 <script>
 var lang = "ar";
 var langBtn = document.getElementById("langBtn");
-var notice = document.getElementById("notice");
 var form = document.getElementById("bookForm");
-var submitBtn = document.getElementById("submitBtn");
-var T = {
-  ar: { fill: "اكتب اسمك ورقم الموبايل الأول.", sending: "بيتبعت...", ok: "وصلنا طلبك. هنتواصل معاك على رقمك في أقرب وقت." },
-  en: { fill: "Please enter your name and mobile number first.", sending: "Sending...", ok: "We got your request. We will contact you on your number shortly." }
-};
+var handover = document.getElementById("handover");
 
-function showNotice(msg, kind) {
-  notice.textContent = msg;
-  notice.className = "notice show" + (kind ? " " + kind : "");
-  notice.scrollIntoView({ block: "center", behavior: "smooth" });
-}
-
-var nextField = document.getElementById("nextField");
-if (nextField) { nextField.value = location.origin + location.pathname + "?sent=1"; }
-
+/* this demo form does not post anywhere: submitting only points at the handover line */
 form.addEventListener("submit", function (e) {
-  var name = document.getElementById("name").value.trim();
-  var phone = document.getElementById("phone").value.trim();
-  if (!name || !phone) { e.preventDefault(); showNotice(T[lang].fill); return; }
-  submitBtn.disabled = true;
-  submitBtn.textContent = T[lang].sending;
+  e.preventDefault();
+  if (!handover) return;
+  handover.scrollIntoView({ block: "center", behavior: "smooth" });
+  handover.classList.add("hi");
+  setTimeout(function () { handover.classList.remove("hi"); }, 2500);
 });
 
 function applyLang(next) {
@@ -307,14 +282,11 @@ function applyLang(next) {
   document.title = next === "ar"
     ? "عيادة أسنان في مدينة نصر | دنتال أفينيو — ابتسامة هوليود، تقويم، زراعة"
     : "Dental Clinic in Nasr City, Cairo | Dental Avenue — Hollywood Smile, Orthodontics, Implants";
-  notice.className = "notice";
-  notice.textContent = "";
 }
 
 langBtn.addEventListener("click", function () { applyLang(lang === "ar" ? "en" : "ar"); });
 applyLang("ar");
 
-if (location.search.indexOf("sent=1") > -1) { showNotice(T[lang].ok, "ok"); }
 </script>
 </body>
 </html>
